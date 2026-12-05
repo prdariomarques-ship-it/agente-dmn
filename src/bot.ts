@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { Bot, Context } from "grammy";
 import { isAllowedChat } from "./access.js";
+import { responderTexto, textoBatedor, textoEsperando, textoHoje, textoStatus } from "./loja.js";
 
 const token = process.env.TELEGRAM_TOKEN;
 const allowedChatId = process.env.TELEGRAM_CHAT_ID;
@@ -33,14 +34,25 @@ bot.command("start", async (ctx) => {
 bot.command("help", async (ctx) => {
   await ctx.reply(
     "/start — inicializa a conversa\n" +
-      "/help — mostra esta ajuda\n\n" +
-      "A integração de mensagens com o Hermes será habilitada em uma próxima etapa."
+      "/help — mostra esta ajuda\n" +
+      "/status — como está o WhatsApp 9102, a Chroma e o Salles\n" +
+      "/esperando — clientes sem resposta agora\n" +
+      "/hoje — movimento do dia no 9102\n" +
+      "/batedor — último resumo do Batedor (concorrentes, radar, rota)\n\n" +
+      "Também dá para perguntar em texto, por exemplo: \"como está o 9102?\""
   );
 });
 
+bot.command("status", (ctx) => ctx.reply(textoStatus()));
+bot.command("esperando", (ctx) => ctx.reply(textoEsperando()));
+bot.command("hoje", (ctx) => ctx.reply(textoHoje()));
+bot.command("batedor", (ctx) => ctx.reply(textoBatedor()));
+
 bot.on("message:text", async (ctx) => {
+  const resposta = responderTexto(ctx.message.text);
   await ctx.reply(
-    "Recebi sua mensagem. O encaminhamento para o Hermes ainda está em configuração."
+    resposta ??
+      "Por enquanto eu respondo sobre a loja: /status, /esperando, /hoje e /batedor (ou pergunte \"como está o 9102?\")."
   );
 });
 
@@ -52,6 +64,10 @@ async function main(): Promise<void> {
   await bot.api.setMyCommands([
     { command: "start", description: "Inicializa a conversa" },
     { command: "help", description: "Mostra a ajuda" },
+    { command: "status", description: "Como está o 9102, a Chroma e o Salles" },
+    { command: "esperando", description: "Clientes sem resposta agora" },
+    { command: "hoje", description: "Movimento do dia no 9102" },
+    { command: "batedor", description: "Resumo do Batedor" },
   ]);
 
   console.log("agente-dmn iniciado em modo polling.");

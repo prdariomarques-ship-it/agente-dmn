@@ -34,6 +34,32 @@ npm start
 
 O bot usa **long polling** e restringe as mensagens ao `TELEGRAM_CHAT_ID` configurado. Os comandos iniciais são `/start` e `/help`. O encaminhamento de mensagens ao Hermes ainda está isolado como próxima etapa de implementação.
 
+## Comandos da loja (Marques Color, WhatsApp 9102)
+
+| Comando | O que responde |
+|---|---|
+| `/status` | WhatsApp 9102 (consulta real), Chroma, Salles, roteador, Evolution, última mensagem e clientes esperando |
+| `/esperando` | Clientes sem resposta agora, há quanto tempo, última mensagem e link `wa.me` |
+| `/hoje` | Movimento do dia: clientes e mensagens da Chroma e do Salles, passagens para o Salles |
+| `/batedor` | Último resumo do Batedor (concorrentes, radar de preços, leads e rota) |
+
+Também entende texto livre, como "como está o 9102?" ou "tem alguém esperando?".
+
+Os dados vêm do vigia da VPS (`09-vigia-9102.py`, a cada 2 minutos), que grava `status.json`. O bot só lê:
+
+| Variável | Padrão | Conteúdo |
+|---|---|---|
+| `LOJA_STATUS_JSON` | `/loja/status.json` | Retrato do 9102 gravado pelo vigia |
+| `LOJA_RESUMO_TXT` | `/batedor/resumo_mensal.txt` | Resumo mensal do Batedor |
+
+Na VPS ele roda como container (`Dockerfile`), com reinício automático:
+
+```bash
+docker build -t agente-dmn .
+docker run -d --name agente-dmn --restart unless-stopped --env-file /root/.agente-dmn.env \
+  -v /root/.vigia9102:/loja:ro -v /opt/equipe-9102/batedor/saida:/batedor:ro agente-dmn
+```
+
 ## Estado do projeto
 
 A estrutura inicial do bot está implementada. Detalhes de integração com o Hermes, persistência e comandos adicionais serão adicionados conforme o gateway evoluir.
